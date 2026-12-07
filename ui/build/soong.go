@@ -231,6 +231,16 @@ func (pb PrimaryBuilderFactory) primaryBuilderInvocation(config Config) bootstra
 		invocationEnv["GODEBUG"] = "asyncpreemptoff=1"
 	}
 
+	// On hosts with 32GB of RAM or less, soong_build's heap grows well past physical
+	// memory and the analysis phase ends up swapping. A lower GOGC makes the Go
+	// garbage collector run sooner, keeping the heap smaller at a small CPU cost.
+	// A GOGC set in the environment still wins.
+	if ram := pb.config.TotalRAM(); ram > 0 && ram <= 32*1024*1024*1024 {
+		if _, ok := pb.config.Environment().Get("GOGC"); !ok {
+			invocationEnv["GOGC"] = "40"
+		}
+	}
+
 	var allArgs []string
 	allArgs = append(allArgs, pb.specificArgs...)
 
