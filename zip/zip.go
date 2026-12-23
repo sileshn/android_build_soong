@@ -466,6 +466,9 @@ func fillPathPairs(fa FileArg, src string, pathMappings *[]pathMapping,
 	dest = filepath.Join(fa.PathPrefixInZip, dest)
 
 	zipMethod := zip.Store
+	if strings.HasSuffix(dest, ".dex") && !noCompression && !nonDeflatedFiles[dest] {
+		zipMethod = zip.Deflate
+	}
 	*pathMappings = append(*pathMappings,
 		pathMapping{dest: dest, src: src, zipMethod: zipMethod})
 
